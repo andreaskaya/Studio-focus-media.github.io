@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Plateforme de réservation — Coaching, audit, atelier, consultation. Choisissez votre formule, votre créneau et confirmez en ligne.">
+  <title>Réserver une séance — Andreas Kaya</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="../index.html" class="brand">← Andreas<span>Kaya</span></a>
+      <span class="badge-secure">🔒 Paiement sécurisé</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero-booking">
+      <h1>Réservez votre <span>créneau</span></h1>
+      <p class="subtitle">Coaching, audit, atelier ou consultation — en moins de 2 minutes.</p>
+      <ol class="steps" id="stepsBar">
+        <li class="active" data-step="1">1 · Formule</li>
+        <li data-step="2">2 · Date &amp; heure</li>
+        <li data-step="3">3 · Vos infos</li>
+        <li data-step="4">4 · Paiement</li>
+        <li data-step="5">5 · Confirmation</li>
+      </ol>
+    </section>
+
+    <section class="panel" id="panel-1">
+      <h2>Choisissez votre formule</h2>
+      <div class="formules" id="formules"></div>
+    </section>
+
+    <section class="panel hidden" id="panel-2">
+      <h2>Choisissez votre créneau</h2>
+      <div class="calendar-head">
+        <button id="prevMonth" class="nav-btn" aria-label="Mois précédent">‹</button>
+        <h3 id="monthLabel"></h3>
+        <button id="nextMonth" class="nav-btn" aria-label="Mois suivant">›</button>
+      </div>
+      <div class="calendar" id="calendar"></div>
+      <div id="slotsWrap" class="hidden">
+        <h3 id="slotsTitle">Créneaux disponibles</h3>
+        <div class="slots" id="slots"></div>
+      </div>
+    </section>
+
+    <section class="panel hidden" id="panel-3">
+      <h2>Vos informations</h2>
+      <form id="infoForm" novalidate>
+        <label>Nom complet *
+          <input type="text" name="name" required placeholder="Ex. Marie Dupont">
+        </label>
+        <label>E-mail *
+          <input type="email" name="email" required placeholder="vous@exemple.com">
+        </label>
+        <label>Téléphone
+          <input type="tel" name="phone" placeholder="+33 6 12 34 56 78">
+        </label>
+        <label>Message / objectifs
+          <textarea name="message" rows="3" placeholder="Dites-m'en un peu plus sur votre besoin..."></textarea>
+        </label>
+        <p id="formError" class="error hidden"></p>
+      </form>
+    </section>
+
+    <section class="panel hidden" id="panel-4">
+      <h2>Paiement de l'acompte</h2>
+      <div class="summary" id="paySummary"></div>
+      <div class="pay-options">
+        <div class="pay-choice selected" data-pay="deposit">
+          <input type="radio" name="pay" value="deposit" checked id="payDeposit">
+          <label for="payDeposit">
+            <strong>Payer l'acompte en ligne</strong>
+            <span id="depositAmount"></span>
+            <small>Carte bancaire — paiement sécurisé Stripe</small>
+          </label>
+        </div>
+        <div class="pay-choice" data-pay="later">
+          <input type="radio" name="pay" value="later" id="payLater">
+          <label for="payLater">
+            <strong>Payer l'intégralité sur place</strong>
+            <small>Sous réserve de confirmation</small>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel hidden" id="panel-5">
+      <div class="confirmation">
+        <div class="check">✓</div>
+        <h2>Réservation confirmée !</h2>
+        <div class="summary" id="finalSummary"></div>
+        <p class="email-note">📧 Un e-mail de confirmation avec le lien visio et l'adresse vous sera envoyé.</p>
+        <div class="cta-row">
+          <button id="downloadIcs" class="btn btn-primary">📅 Ajouter à mon calendrier</button>
+          <a href="../index.html" class="btn btn-outline">Retour au site</a>
+        </div>
+        <p id="icsNote" class="ics-note hidden"></p>
+      </div>
+    </section>
+
+    <div class="actions">
+      <button id="btnBack" class="btn btn-outline hidden">← Retour</button>
+      <button id="btnNext" class="btn btn-primary hidden">Continuer →</button>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>&copy; 2026 Andreas Kaya — Réservation en ligne</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
