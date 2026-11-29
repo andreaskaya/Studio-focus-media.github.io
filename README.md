@@ -1,2 +1,3 @@
 # andreaskaya.github.io
-Site web personnel d'Andreas Kaya
+Site de réservation proposé par le studio focus media 
+
