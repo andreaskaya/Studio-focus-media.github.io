@@ -1,0 +1,1 @@
+const SITE = { name: "Studio Kaya", whatsapp: "243976133153", email: "andreakaya25@gmail.com" }; // +243 97 613 31 53
