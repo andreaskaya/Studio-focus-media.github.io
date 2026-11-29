@@ -19,6 +19,7 @@
         <a href="#formules">Formules</a>
         <a href="#reserver">Réserver</a>
         <a href="#mes-reservations">Mes réservations</a>
+        <a href="contact.html">Contact</a>
       </nav>
       <a href="#reserver" class="btn btn-dark btn-sm">Prendre rendez-vous</a>
     </div>
@@ -26,24 +27,29 @@
 
   <section class="hero">
     <div class="container hero-inner">
-      <p class="eyebrow">Agenda en ligne — réponse immédiate</p>
-      <h1>Réservez votre <em>créneau</em><br>en moins d'une minute.</h1>
-      <p class="lead">Coaching individuel, audit personnalisé, atelier collectif ou consultation express. Choisissez votre formule, sélectionnez une date, réglez l'acompte en ligne — c'est confirmé.</p>
-      <div class="hero-actions">
-        <a href="#reserver" class="btn btn-dark">Commencer ma réservation</a>
-        <a href="#formules" class="btn btn-ghost">Voir les formules & tarifs</a>
+      <div class="reveal">
+        <p class="eyebrow">Agenda en ligne — réponse immédiate</p>
+        <h1>Réservez votre <em>créneau</em><br>en moins d'une minute.</h1>
+        <p class="lead">Coaching individuel, audit personnalisé, atelier collectif ou consultation express. Choisissez votre formule, sélectionnez une date, réglez l'acompte en ligne — c'est confirmé.</p>
+        <div class="hero-actions">
+          <a href="#reserver" class="btn btn-dark">Commencer ma réservation</a>
+          <a href="#formules" class="btn btn-ghost">Voir les formules & tarifs</a>
+        </div>
+        <ul class="hero-points">
+          <li>✓ Confirmation immédiate</li>
+          <li>✓ Acompte sécurisé en ligne</li>
+          <li>✓ Annulation gratuite 48 h avant</li>
+        </ul>
       </div>
-      <ul class="hero-points">
-        <li>✓ Confirmation immédiate</li>
-        <li>✓ Acompte sécurisé en ligne</li>
-        <li>✓ Annulation gratuite 48 h avant</li>
-      </ul>
+      <div class="hero-media reveal">
+        <img src="https://d2lm3begjhzc49.cloudfront.net/generated-images/cca569f7.webp" alt="Studio de coaching lumineux et élégant">
+      </div>
     </div>
   </section>
 
   <main class="container" id="reserver">
 
-    <ol class="stepper">
+    <ol class="stepper reveal">
       <li data-step="1" class="active"><span>1</span> Formule</li>
       <li data-step="2"><span>2</span> Date & créneau</li>
       <li data-step="3"><span>3</span> Coordonnées & acompte</li>
@@ -137,12 +143,16 @@
         <h2 class="panel-title">Réservation <em>confirmée</em> !</h2>
         <p id="confirm-text"></p>
         <p class="ref" id="confirm-ref"></p>
+        <div class="agenda-links">
+          <h3 class="sub-title">Ajouter à mon agenda</h3>
+          <div class="agenda-btns" id="agenda-btns"></div>
+        </div>
         <button class="btn btn-dark" id="new-booking">Nouvelle réservation</button>
       </div>
     </section>
 
     <!-- MES RÉSERVATIONS -->
-    <section class="panel" id="mes-reservations">
+    <section class="panel reveal" id="mes-reservations">
       <h2 class="panel-title">Mes <em>réservations</em></h2>
       <div id="bookings-list"></div>
     </section>

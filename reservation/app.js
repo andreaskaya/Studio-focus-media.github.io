@@ -1,13 +1,13 @@
 /* ==========================================================
    Studio Kaya — Plateforme de réservation (démo front-end)
-   Données, calendrier, créneaux, acompte (démo) & confirmation
+   Formules, calendrier, acompte, confirmation & connecteurs agenda
    ========================================================== */
 
 const FORMULES = [
-  { id: "coaching", icon: "🌱", name: "Séance de coaching", duration: 60, price: 90, deposit: 20, desc: "Séance individuelle pour avancer sur vos objectifs." },
-  { id: "audit",    icon: "🔍", name: "Audit personnalisé", duration: 90, price: 150, deposit: 30, desc: "Analyse complète de votre situation avec plan d'action." },
-  { id: "atelier",  icon: "🎓", name: "Atelier de groupe", duration: 120, price: 49, deposit: 15, desc: "Atelier collectif interactif (8 participants max)." },
-  { id: "consult",  icon: "⚡", name: "Consultation express", duration: 30, price: 45, deposit: 10, desc: "Réponse rapide à une question précise en visio." }
+  { id: "coaching", icon: "🌱", name: "Séance de coaching", duration: 60, price: 90, deposit: 20, desc: "Séance individuelle pour avancer sur vos objectifs.", img: "https://d2lm3begjhzc49.cloudfront.net/generated-images/b3df5b9c.webp" },
+  { id: "audit",    icon: "🔍", name: "Audit personnalisé", duration: 90, price: 150, deposit: 30, desc: "Analyse complète de votre situation avec plan d'action.", img: "https://d2lm3begjhzc49.cloudfront.net/generated-images/02b552fe.webp" },
+  { id: "atelier",  icon: "🎓", name: "Atelier de groupe", duration: 120, price: 49, deposit: 15, desc: "Atelier collectif interactif (8 participants max).", img: "https://d2lm3begjhzc49.cloudfront.net/generated-images/16b1016e.webp" },
+  { id: "consult",  icon: "⚡", name: "Consultation express", duration: 30, price: 45, deposit: 10, desc: "Réponse rapide à une question précise en visio.", img: "https://d2lm3begjhzc49.cloudfront.net/generated-images/a95d2c79.webp" }
 ];
 
 const OPEN_HOURS = { start: 9, end: 18 }; // 09:00 → 18:00
@@ -51,6 +51,15 @@ function slotsFor(date, formule) {
   return slots;
 }
 
+/* ---------- Révélation au scroll ---------- */
+const revealObserver = new IntersectionObserver(
+  (entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); revealObserver.unobserve(e.target); } }),
+  { threshold: 0.12 }
+);
+function initReveal() {
+  document.querySelectorAll(".reveal:not(.in)").forEach((el) => revealObserver.observe(el));
+}
+
 /* ---------- Stepper / navigation ---------- */
 function goToStep(n) {
   document.querySelectorAll(".step").forEach((p) => p.classList.add("hidden"));
@@ -59,7 +68,7 @@ function goToStep(n) {
     const s = +li.dataset.step;
     li.classList.toggle("active", s === n || s < n);
   });
-  document.getElementById("reserver").scrollIntoView({ behavior: "smooth" });
+  document.getElementById("reserver").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 document.querySelectorAll("[data-back]").forEach((b) =>
@@ -72,26 +81,39 @@ function renderFormules() {
   grid.innerHTML = FORMULES.map(
     (f) => `
     <article class="formule" data-id="${f.id}">
-      <div class="icon">${f.icon}</div>
-      <div class="dur">${f.duration} min</div>
-      <h3>${f.name}</h3>
-      <p>${f.desc}</p>
-      <div class="price">${fmtEUR(f.price)} <small>/ séance</small></div>
+      <div class="formule-img"><img src="${f.img}" alt="${f.name}" loading="lazy"></div>
+      <div class="formule-body">
+        <div class="dur">${f.icon} ${f.duration} min</div>
+        <h3>${f.name}</h3>
+        <p>${f.desc}</p>
+        <div class="price">${fmtEUR(f.price)} <small>/ séance</small></div>
+        <div class="formule-actions">
+          <button class="btn btn-dark btn-sm btn-book">Réserver</button>
+          <a class="btn btn-ghost btn-sm" href="contact.html?plan=${f.id}">WhatsApp / Email</a>
+        </div>
+      </div>
     </article>`
   ).join("");
 
-  grid.querySelectorAll(".formule").forEach((el) =>
-    el.addEventListener("click", () => {
-      grid.querySelectorAll(".formule").forEach((e) => e.classList.remove("selected"));
-      el.classList.add("selected");
-      state.formule = FORMULES.find((f) => f.id === el.dataset.id);
-      state.date = null;
-      state.slot = null;
-      renderCalendar();
-      $("#summary-line").innerHTML = `Formule choisie : <strong>${state.formule.name}</strong> — ${state.formule.duration} min — acompte de ${fmtEUR(state.formule.deposit)}`;
-      setTimeout(() => goToStep(2), 250);
-    })
-  );
+  grid.querySelectorAll(".formule").forEach((el) => {
+    el.querySelector(".btn-book").addEventListener("click", (e) => {
+      e.stopPropagation();
+      selectFormule(el);
+    });
+    el.addEventListener("click", () => selectFormule(el));
+  });
+}
+
+function selectFormule(el) {
+  const grid = $("#formules-grid");
+  grid.querySelectorAll(".formule").forEach((e) => e.classList.remove("selected"));
+  el.classList.add("selected");
+  state.formule = FORMULES.find((f) => f.id === el.dataset.id);
+  state.date = null;
+  state.slot = null;
+  renderCalendar();
+  $("#summary-line").innerHTML = `Formule choisie : <strong>${state.formule.name}</strong> — ${state.formule.duration} min — acompte de ${fmtEUR(state.formule.deposit)}`;
+  setTimeout(() => goToStep(2), 250);
 }
 
 /* ---------- Étape 2 : calendrier & créneaux ---------- */
@@ -179,6 +201,57 @@ $("#card-cvc").addEventListener("input", (e) => {
   e.target.value = e.target.value.replace(/\D/g, "").slice(0, 4);
 });
 
+/* ---------- Connecteurs agenda ---------- */
+function pad(n) { return String(n).padStart(2, "0"); }
+
+function icsDate(d) {
+  return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + "T" + pad(d.getHours()) + pad(d.getMinutes()) + "00";
+}
+
+function isoLocal(d) {
+  return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + "T" + pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":00";
+}
+
+function buildAgendaLinks(booking) {
+  const start = new Date(state.date);
+  start.setHours(+state.slot.slice(0, 2), +state.slot.slice(3), 0, 0);
+  const end = new Date(start.getTime() + booking.duration * 60000);
+
+  const title = booking.formule + " — Studio Kaya";
+  const details = "Réservation " + booking.ref + " avec Studio Kaya. Durée : " + booking.duration + " min.";
+
+  const google = "https://calendar.google.com/calendar/render?action=TEMPLATE" +
+    "&text=" + encodeURIComponent(title) +
+    "&dates=" + icsDate(start) + "/" + icsDate(end) +
+    "&details=" + encodeURIComponent(details);
+
+  const outlook = "https://outlook.live.com/calendar/0/deeplink/compose?path=/calendar/action/compose&rru=addevent" +
+    "&subject=" + encodeURIComponent(title) +
+    "&startdt=" + encodeURIComponent(isoLocal(start)) +
+    "&enddt=" + encodeURIComponent(isoLocal(end)) +
+    "&body=" + encodeURIComponent(details);
+
+  const ics = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//Studio Kaya//Reservation//FR",
+    "BEGIN:VEVENT",
+    "UID:" + booking.ref + "@studiokaya",
+    "DTSTART:" + icsDate(start),
+    "DTEND:" + icsDate(end),
+    "SUMMARY:" + title,
+    "DESCRIPTION:" + details,
+    "END:VEVENT",
+    "END:VCALENDAR"
+  ].join("\r\n");
+  const icsHref = "data:text/calendar;charset=utf-8," + encodeURIComponent(ics);
+
+  $("#agenda-btns").innerHTML = `
+    <a class="btn btn-dark" href="${google}" target="_blank" rel="noopener">📅 Google Agenda</a>
+    <a class="btn btn-dark" href="${outlook}" target="_blank" rel="noopener">🗓️ Outlook</a>
+    <a class="btn btn-ghost" href="${icsHref}" download="reservation-${booking.ref}.ics">⬇️ Fichier .ics (Apple…)</a>`;
+}
+
 /* ---------- Soumission ---------- */
 $("#booking-form").addEventListener("submit", (e) => {
   e.preventDefault();
@@ -221,6 +294,7 @@ $("#booking-form").addEventListener("submit", (e) => {
   $("#confirm-text").innerHTML =
     `Merci <strong>${booking.name}</strong> ! Votre <strong>${booking.formule}</strong> est réservé le <strong>${booking.date}</strong> à <strong>${booking.slot}</strong>.<br>Un email de confirmation sera envoyé à <strong>${booking.email}</strong>.`;
   $("#confirm-ref").textContent = "Référence : " + ref;
+  buildAgendaLinks(booking);
   renderBookings();
   goToStep(4);
 
@@ -234,6 +308,7 @@ $("#new-booking").addEventListener("click", () => {
   state.slot = null;
   $("#to-step-3").disabled = true;
   $("#slots-wrap").classList.add("hidden");
+  $("#agenda-btns").innerHTML = "";
   renderFormules();
   goToStep(1);
 });
@@ -263,3 +338,4 @@ function renderBookings() {
 /* ---------- Init ---------- */
 renderFormules();
 renderBookings();
+initReveal();
